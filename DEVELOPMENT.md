@@ -1,48 +1,56 @@
-# План розвитку проєкту
+# Development Roadmap
 
-Цей документ описує рекомендовані етапи розвитку Django CallingDB. Порядок відображає пріоритети, а не терміни виконання.
+This document outlines recommended development phases for Django CallingDB. The
+order reflects priorities, not delivery dates.
 
-## Поточна функціональність
+## Current functionality
 
-- Облік компаній, контактів, телефонів та електронної пошти.
-- Журнал дзвінків і планування наступних дзвінків.
-- Групування компаній у холдинги та пошук пов'язаних компаній.
-- Дані про регіони, райони, склади й товарні залишки.
-- Пошук, фільтрація та сортування списку компаній.
+- Company, contact, phone, and email management.
+- Call history and follow-up call scheduling.
+- Company holdings and related-company lookup.
+- Region, district, warehouse, and stock information.
+- Company search, filtering, and sorting.
 
-## Пріоритети розвитку
+## Development priorities
 
-### 1. Надійна конфігурація та запуск
+### 1. Reliable configuration and setup
 
-- Зберігати секретний ключ, режим DEBUG і дозволені хости у змінних середовища; не використовувати значення для розробки у production.
-- Узгодити `requirements.txt` з імпортами й налаштуваннями проєкту, зокрема `python-dotenv` та драйвером MySQL.
-- Описати змінні середовища, створення бази даних, міграції та початкове наповнення довідників.
-- Перевірити резервне копіювання бази та процедуру відновлення.
+- Read the secret key, DEBUG mode, and allowed hosts from environment variables;
+  do not use development values in production.
+- Align `requirements.txt` with project imports and settings, including
+  `python-dotenv` and the MySQL driver.
+- Document environment variables, database setup, migrations, and initial
+  reference data.
+- Verify database backup and restore procedures.
 
-### 2. Тестове покриття основних сценаріїв
+### 2. Test coverage for core workflows
 
-- Додати тести створення й редагування компаній, контактів і телефонів.
-- Перевірити зв'язки між компаніями, контактами, дзвінками та планами дзвінків.
-- Перевірити доступ до сторінок для автентифікованих і неавтентифікованих користувачів.
-- Закріпити тестами пошук, фільтри, сортування та граничні значення форм.
+- Add tests for creating and editing companies, contacts, and phone numbers.
+- Verify relationships between companies, contacts, calls, and call plans.
+- Test access for authenticated and unauthenticated users.
+- Cover search, filters, sorting, and form boundary conditions.
 
-### 3. Якість даних і робочі процеси
+### 3. Data quality and workflows
 
-- Уніфікувати валідацію реєстраційних номерів, телефонів, електронних адрес і вебсайтів.
-- Перевірити коректність зв'язків компаній з регіонами та районами.
-- Уточнити поведінку під час об'єднання дублікатів контактів і телефонів.
-- Зробити стан дзвінка та його планування зрозумілим і послідовним у всіх формах.
+- Make validation consistent for registration numbers, phone numbers, email
+  addresses, and websites.
+- Verify company relationships with regions and districts.
+- Clarify how duplicate contacts and phone numbers are handled.
+- Make call statuses and scheduling behavior consistent across forms.
 
-### 4. Продуктивність і супровід
+### 4. Performance and maintenance
 
-- Вимірювати кількість запитів до бази на ключових сторінках і усувати зайві запити.
-- Прибрати тимчасовий діагностичний вивід із робочих сценаріїв або замінити його структурованим логуванням.
-- Додати автоматичні перевірки форматування, Django system checks і тестів у CI.
-- Перевірити застосування міграцій і збір статичних файлів на production-конфігурації.
+- Measure database queries on key pages and remove unnecessary queries.
+- Remove temporary diagnostic output from normal workflows or replace it with
+  structured logging.
+- Add automated formatting checks, Django system checks, and CI tests.
+- Verify migrations and static-file collection with production settings.
 
-## Критерії готовності змін
+## Definition of done
 
-- Міграції узгоджені з моделями та успішно застосовуються.
-- Основні сценарії мають тести, а наявні тести проходять.
-- Налаштування й секрети не залежать від значень, закомічених у код.
-- Інструкції запуску відповідають фактичним залежностям і конфігурації.
+- Migrations match the models and apply successfully.
+- Core workflows have tests, and existing tests pass.
+- Configuration and secrets do not rely on values committed to source control.
+- Setup instructions match the actual dependencies and configuration.
+
+See [README.md](README.md) for setup instructions.

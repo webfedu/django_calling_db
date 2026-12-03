@@ -1,155 +1,84 @@
-# Django CallingDB Project
+# Django CallingDB
 
-Цей проєкт — веб-додаток для управління компаніями, контактами та дзвінками, побудований на **Django**.
+A Django web application for managing companies, contacts, and calls.
 
----
+## Features
 
-## 📂 Структура проєкту
+- Browse, search, filter, and sort companies.
+- Manage company contacts, phone numbers, and email addresses.
+- Record calls and schedule follow-up calls.
+- Group companies into holdings and explore related companies.
+- Store region, district, warehouse, and stock information.
 
+## Project structure
+
+```text
 calling_db/
-│
-├─ calling_app/ # Основний додаток
-├─ manage.py # Скрипт управління Django
-├─ requirements.txt # Залежності
-├─ README.md # Документація
-├─ .gitignore # Ігноровані файли для Git
-├─ templates/ # HTML-шаблони
-├─ static/ # Статичні файли (CSS, JS, картинки)
-└─ media/ # Медіа-файли (завантажені користувачами)
+├── calling_app/       # Main Django application
+├── calling_db/        # Project settings and URL configuration
+├── scripts/           # Data and maintenance scripts
+├── manage.py          # Django management utility
+└── requirements.txt   # Python dependencies
+```
 
-yaml
-Копіювати код
+## Setup
 
----
+1. Clone the repository and enter its directory:
 
-## ⚙️ Встановлення та запуск
+   ```powershell
+   git clone https://github.com/webfedu/django_calling_db.git
+   cd django_calling_db
+   ```
 
-1. Клонування репозиторію:
-```bash
-git clone https://github.com/username/django-project.git
-cd django-project
-Створення віртуального середовища:
+2. Create and activate a virtual environment:
 
-bash
-Копіювати код
-python -m venv venv
-.\venv\Scripts\activate   # Windows
-Встановлення залежностей:
+   ```powershell
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   ```
 
-bash
-Копіювати код
-pip install -r requirements.txt
-Міграції бази даних:
+3. Install the declared dependencies:
 
-bash
-Копіювати код
-python manage.py migrate
-Створення суперкористувача:
+   ```powershell
+   python -m pip install -r requirements.txt
+   ```
 
-bash
-Копіювати код
-python manage.py createsuperuser
-Запуск сервера:
+4. Configure the MySQL connection in a `.env` file using `DB_NAME`, `DB_USER`,
+   `DB_PASSWORD`, `DB_HOST`, and `DB_PORT`.
 
-bash
-Копіювати код
-python manage.py runserver
-Відкрити браузер за адресою: http://127.0.0.1:8000/
+5. Apply migrations, create an administrator account, and start the development
+   server:
 
-🛠 Основні можливості
-Перегляд та фільтрація компаній
+   ```powershell
+   python manage.py migrate
+   python manage.py createsuperuser
+   python manage.py runserver
+   ```
 
-Деталі контактних осіб та телефонів
+   Open <http://127.0.0.1:8000/> in a browser.
 
-Додавання компаній до холдингу
+The project uses Django 5.2.5 and is intended for Python 3.11 or later. The
+database backend is MySQL, as configured in `calling_db/settings.py`.
 
-Ведення історії дзвінків
+**Dependency note:** `requirements.txt` currently omits packages used by the
+project, including `python-dotenv`, the MySQL driver, and `openpyxl`. Add them
+to the dependency manifest before relying on a fresh environment setup; this is
+tracked in the development roadmap.
 
-Управління складами та транспортом
+## Tests
 
-📄 Git та GitHub
-Ініціалізація Git:
+Run the Django test suite after configuring the database:
 
-bash
-Копіювати код
-git init
-git add .
-git commit -m "first commit"
-Підключення до GitHub:
+```powershell
+python manage.py test
+```
 
-bash
-Копіювати код
-git remote add origin https://github.com/username/django-project.git
-git branch -M main
-git push -u origin main
-Наступні коміти:
+## Documentation
 
-bash
-Копіювати код
-git add .
-git commit -m "опис змін"
-git push
-📌 .gitignore
-Рекомендований файл для Django:
+- [Development roadmap](DEVELOPMENT.md)
+- [Ukrainian README](README.uk.md)
+- [Ukrainian development roadmap](DEVELOPMENT.uk.md)
 
-bash
-Копіювати код
-# Python
-*.pyc
-__pycache__/
+## License
 
-# Django
-db.sqlite3
-media/
-staticfiles/
-.env
-
-# Logs
-*.log
-
-# Virtual environments
-venv/
-env/
-.venv/
-
-# IDE / Editor
-.vscode/
-.idea/
-
-# OS
-.DS_Store
-Thumbs.db
-
-# Build / Test
-build/
-dist/
-*.spec
-.coverage
-.pytest_cache/
-📋 requirements.txt
-Мінімальні пакети для продакшн:
-
-ini
-Копіювати код
-Django==5.2.5
-asgiref==3.9.1
-sqlparse==0.5.3
-tzdata==2025.2
-openpyxl==3.1.5
-Можна додати requirements-dev.txt для тестів і додаткових бібліотек (pytest, colorama тощо).
-
-🔧 Технічні деталі
-Django 5.2.5
-
-SQLite (локальна БД)
-
-Python 3.11+
-
-Використання openpyxl для роботи з Excel
-
-## План розвитку
-
-Пріоритети та етапи подальшої роботи описані у файлі [DEVELOPMENT.md](./DEVELOPMENT.md).
-
-📄 Ліцензія
-Проєкт розповсюджується під ліцензією MIT.
+MIT (as stated in the original project README).
