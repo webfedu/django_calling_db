@@ -21,7 +21,7 @@ class District(models.Model):
     district = models.CharField(max_length=32)
 
     class Meta:
-        unique_together = ("region", "district")  # унікальність комбінації
+        unique_together = ("region", "district")  # Require each region-district pair to be unique.
 
     def __str__(self):
         return f"{self.district} ({self.region})"
@@ -41,10 +41,10 @@ class Company(models.Model):
     status = models.ForeignKey(
         CompanyStatus, on_delete=models.SET_NULL, default=1, null=True, blank=True, related_name="companies", db_index=True
     )
-    edrpou = models.CharField(max_length=8, unique=True, db_index=True)   # Унікальний ключ — уже індексований
-    name = models.CharField(max_length=255, db_index=True)                # Дуже часто фільтрується
-    legal_address = models.TextField(blank=True, null=True)               # НЕ індексуй (TEXT неефективно)
-    hectares = models.IntegerField(blank=True, null=True, db_index=True)  # Фільтрація/сортування по площі
+    edrpou = models.CharField(max_length=8, unique=True, db_index=True)   # The unique key is already indexed.
+    name = models.CharField(max_length=255, db_index=True)                # Frequently used for filtering.
+    legal_address = models.TextField(blank=True, null=True)               # Avoid indexing this large text field.
+    hectares = models.IntegerField(blank=True, null=True, db_index=True)  # Used for area filtering and sorting.
     region = models.ForeignKey(
         Region, on_delete=models.SET_NULL, null=True, blank=True, related_name="companies", db_index=True
     )
@@ -62,7 +62,7 @@ class CompanyEmail(models.Model):
 
 
 class ContactPerson(models.Model):
-    companies = models.ManyToManyField("Company", related_name="contacts", blank=True) #related_name="contacts" задає ім’я, за яким можна з Company отримати всіх її контактних осіб.
+    companies = models.ManyToManyField("Company", related_name="contacts", blank=True)  # Exposes this relation as Company.contacts.
     full_name = models.CharField(max_length=255)
     position = models.CharField(max_length=255, blank=True, null=True)
 
@@ -87,8 +87,8 @@ class Phone(models.Model):
 
 class Call(models.Model):
     phone = models.ForeignKey(Phone, on_delete=models.SET_NULL, related_name="calls", null=True, blank=True)
-    company = models.ManyToManyField("Company", related_name="calls")  # для швидкого пошуку по ЄДРПОУ
-    datetime = models.DateTimeField(default=timezone.now)   # час дзвінка
+    company = models.ManyToManyField("Company", related_name="calls")  # Supports lookups by company registration number.
+    datetime = models.DateTimeField(default=timezone.now)   # Call timestamp.
     duration_seconds = models.PositiveIntegerField(null=True, blank=True)
     notes = models.TextField(blank=True, null=True)
 
@@ -123,21 +123,21 @@ class Warehouse(models.Model):
         ("other", "Other"),
     ]
 
-    # Власники складу
+    # Warehouse owners.
     owners = models.ManyToManyField(
         Company,
         related_name="owned_warehouses",
         blank=True
     )
 
-    # Клієнти (компанії, що зберігають продукцію на складі)
+    # Client companies that store products in this warehouse.
     clients = models.ManyToManyField(
         Company,
         related_name="used_warehouses",
         blank=True
     )
 
-    capacity_tons = models.DecimalField(max_digits=12, decimal_places=2)  # Ємність, т
+    capacity_tons = models.DecimalField(max_digits=12, decimal_places=2)  # Capacity in metric tons.
     transport_type = models.CharField(max_length=10, choices=TRANSPORT_CHOICES, default="auto")
     latitude = models.DecimalField(max_digits=9, decimal_places=6, blank=True, null=True)
     longitude = models.DecimalField(max_digits=9, decimal_places=6, blank=True, null=True)

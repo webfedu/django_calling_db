@@ -8,11 +8,11 @@ os.chdir(BASE_DIR)
 DB_FILE = "db.sqlite3"
 APPS = ["calling_app"]
 
-# Видаляємо базу
+# Delete the database.
 if os.path.exists(DB_FILE):
     os.remove(DB_FILE)
 
-# Видаляємо старі міграції
+# Delete the old migrations.
 for app in APPS:
     migrations_path = os.path.join(app, "migrations")
     if os.path.exists(migrations_path):
@@ -20,13 +20,13 @@ for app in APPS:
             if file != "__init__.py" and file.endswith(".py"):
                 os.remove(os.path.join(migrations_path, file))
 
-# Вказуємо повний шлях до python з віртуального середовища
-PYTHON_EXE = sys.executable  # бере саме той python, який зараз активний
+# Use the Python executable from the active environment.
+PYTHON_EXE = sys.executable  # Use the currently active Python executable.
 
-# Створюємо нові міграції
+# Create new migrations.
 subprocess.run([PYTHON_EXE, "manage.py", "makemigrations"])
 
-# Застосовуємо міграції
+# Apply migrations.
 subprocess.run([PYTHON_EXE, "manage.py", "migrate"])
 
 print("Скидання бази завершено!")

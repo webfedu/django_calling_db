@@ -76,7 +76,7 @@
 
     {% for contact, phone_items in contact_phones.items %}
 <div class="contact-row">
-    <!-- Ліва колонка -->
+    <!-- Left column. -->
     <div class="contact-info">
         <a href="{% url edit_contact_url company.edrpou contact.id %}">
             <strong>{{ contact.full_name }}</strong>
@@ -84,14 +84,14 @@
         </a>
     </div>
 
-    <!-- Права колонка -->
+    <!-- Right column. -->
     <div class="contact-details">
         <div class="contact-phones">
             <ul>
                 {% for item in phone_items %}
                 {% with phone=item.phone call=item.last_call count=item.count_calls %}
                 <li>
-                    <!-- Номер + кнопка -->
+                    <!-- Number and button. -->
                     <div class="phone-main">
                         <a href="{% url 'edit_phone' company.edrpou phone.id %}">{{ phone.number }}</a>
                         <a href="{% url 'add_call' company.edrpou phone.id %}">
@@ -105,7 +105,7 @@
                             - {{ count }}
                     </div>
 
-                    <!-- Результат дзвінка -->
+                    <!-- Call outcome. -->
                     <div class="call-info">
                         {% if call %}
                             {{ call.datetime|date:"d.m.Y H:i" }} —
@@ -126,7 +126,7 @@
 
 
 
-    <!-- Інші телефони -->
+    <!-- Other phone numbers. -->
     <div class="contact-row">
         <div class="contact-info">
             <a href="{% url edit_contact_url company.edrpou 1 %}">Інші телефони</a>

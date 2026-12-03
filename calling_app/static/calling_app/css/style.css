@@ -1,37 +1,37 @@
 /* ========================= */
-/* Загальні стилі сторінки   */
+/* General page styles. */
 /* ========================= */
 html, body {
-  height: 100%; /* важливо для flex */
+  height: 100%; /* Required for flex layout. */
   margin: 0;
 }
 
 body {
   display: flex;
-  flex-direction: column; /* хедер, контент, футер вертикально */
-  min-height: 100vh;      /* займає всю висоту вікна */
+  flex-direction: column; /* Stack the header, content, and footer vertically. */
+  min-height: 100vh;      /* Fill the viewport height. */
 }
 
 /* ========================= */
-/* Хедер                     */
+/* Header. */
 /* ========================= */
 header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: linear-gradient(90deg, #4b6cb7, #182848); /* гарний градієнт */
+  background: linear-gradient(90deg, #4b6cb7, #182848); /* Gradient background. */
   padding: 15px 30px;
   color: white;
 }
 
-/* Логотип */
+/* Logo. */
 .logo h1 {
   margin: 0;
   font-size: 24px;
 }
 
 /* ========================= */
-/* Меню навігації            */
+/* Navigation menu. */
 /* ========================= */
 nav ul {
   list-style: none;
@@ -41,11 +41,11 @@ nav ul {
 }
 
 nav ul li {
-  margin-left: 20px; /* відстань між пунктами */
+  margin-left: 20px; /* Space between items. */
 }
 
 nav ul li:first-child {
-  margin-left: 0; /* перший пункт без відступу */
+  margin-left: 0; /* No offset for the first item. */
 }
 
 nav ul li a {
@@ -63,28 +63,28 @@ nav ul li a:hover {
 }
 
 /* ========================= */
-/* Контейнер контенту        */
+/* Content container. */
 /* ========================= */
 .content {
   display: flex;
-  flex: 1; /* займає весь простір між хедером і футером */
+  flex: 1; /* Fill the space between the header and footer. */
 }
 
-/* Ліва колонка */
+/* Left column. */
 .left {
   background-color: #f4f4f4;
   width: 15%;
   padding: 20px;
 }
 
-/* Основна частина */
+/* Main content. */
 main {
   background-color: #fff;
-  flex: 1; /* займає все, що залишилось */
+  flex: 1; /* Fill the remaining space. */
   padding: 20px;
 }
 
-/* Права колонка */
+/* Right column. */
 .right {
   background-color: #f4f4f4;
   width: 15%;
@@ -92,7 +92,7 @@ main {
 }
 
 /* ========================= */
-/* Футер                     */
+/* Footer. */
 /* ========================= */
 footer {
   background-color: #333;

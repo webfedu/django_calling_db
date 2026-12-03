@@ -6,13 +6,13 @@ from calling_app.utils import search_in_queryset
 class SearchInQuerysetTest(TestCase):
     @classmethod
     def setUpTestData(cls):
-        # створюємо статус один раз для всіх тестів
+        # Create a shared status for all tests.
         cls.status_c, _ = CompanyStatus.objects.get_or_create(status_name="active")
-        # створюємо холдинг
+        # Create a holding.
         cls.holding = Holding.objects.create(name="AgroHolding")
 
     def setUp(self):
-        # створюємо компанії
+        # Create companies.
         self.c1 = Company.objects.create(
             name="AgroTest",
             edrpou="12345678",
@@ -27,15 +27,15 @@ class SearchInQuerysetTest(TestCase):
             status=self.__class__.status_c
         )
 
-        # контакт для компанії 1
+        # Add a contact to the first company.
         self.contact = ContactPerson.objects.create(full_name="Ivanov Ivan")
         self.contact.companies.add(self.c1)
 
-        # телефон для компанії 2
+        # Add a phone to the second company.
         self.phone = Phone.objects.create(number="+380971234567", status="on")
         self.phone.companies.add(self.c2)
 
-        # створюємо склад і зв’язуємо з компанією 1
+        # Create a warehouse and associate it with the first company.
         self.warehouse = Warehouse.objects.create(name="Main Warehouse", capacity_tons=100)
         self.warehouse.clients.add(self.c1)
         self.warehouse.owners.add(self.c1)

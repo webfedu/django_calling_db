@@ -32,17 +32,17 @@ class CompanyForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        # Якщо об'єкт вже існує і обрана область
+        # Limit the district choices to the instance's selected region.
         if self.instance and self.instance.region:
             self.fields['district'].queryset = District.objects.filter(region=self.instance.region)
         else:
-            # Інакше можна показувати порожній список або всі райони
+            # Do not offer districts until a region has been selected.
             self.fields['district'].queryset = District.objects.none()
 
     def clean_edrpou(self):
         edrpou = check_edrpou(self.cleaned_data.get('edrpou'))
         qs = Company.objects.filter(edrpou=edrpou)
-        if self.instance.pk:  # якщо редагуємо існуючу компанію
+        if self.instance.pk:  # Exclude the current company when editing.
             qs = qs.exclude(pk=self.instance.pk)
         if qs.exists():
             self.duplicate_found = True
@@ -61,7 +61,7 @@ class ContactForm(forms.ModelForm):
     def clean_full_name(self):
         full_name = self.cleaned_data.get("full_name", "").strip()
 
-        if full_name:  # якщо не порожнє
+        if full_name:  # Normalize non-empty names.
             full_name = check_person(full_name)
         else:
             raise forms.ValidationError("Ім’я контакту не може бути порожнім")
@@ -77,14 +77,14 @@ class PhoneForm(forms.ModelForm):
     
     def clean_number(self):
         number = self.cleaned_data.get("number")
-        if number:  # якщо не порожнє
+        if number:  # Normalize non-empty numbers.
             number = check_phone(number)
         else:
             raise forms.ValidationError("Номер телефону не може бути порожнім!!!")
         return number
     
     def validate_unique(self):
-        # пропускаємо унікальність
+        # Skip the model-level uniqueness validation.
         pass
     
 
@@ -94,19 +94,19 @@ class HoldingForm(forms.ModelForm):
         fields = ['name']
     
     def validate_unique(self):
-        # пропускаємо унікальність
+        # Skip the model-level uniqueness validation.
         pass
 
 
 class CallForm(forms.ModelForm):
     class Meta:
         model = Call
-        fields = ["duration_seconds", "notes", "datetime"]  # company і phone не показуємо
+        fields = ["duration_seconds", "notes", "datetime"]  # Company and phone are set by the view.
         widgets = {
             "datetime": forms.DateTimeInput(
                 format="%Y-%m-%d %H:%M",
                 attrs={
-                    "type": "datetime-local",  # HTML5 елемент вибору дати й часу
+                    "type": "datetime-local",  # HTML5 date and time input.
                     "class": "form-control",
                 },
             ),
@@ -124,7 +124,7 @@ class CallForm(forms.ModelForm):
         if commit:
             instance.save()
             if self._company:
-                instance.company.set([self._company])  # бо M2M
+                instance.company.set([self._company])  # The company field is a many-to-many relation.
         return instance
     
 
@@ -136,7 +136,7 @@ class PlanCallForm(forms.ModelForm):
             "planned_datetime": forms.DateTimeInput(
                 format="%Y-%m-%d %H:%M",
                 attrs={
-                    "type": "datetime-local",  # HTML5 елемент вибору дати й часу
+                    "type": "datetime-local",  # HTML5 date and time input.
                     "class": "form-control",
                 },
             ),
@@ -144,7 +144,7 @@ class PlanCallForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # підказує Django, в якому форматі парсити дату з input
+        # Match the format submitted by the datetime-local input.
         self.fields["planned_datetime"].input_formats = ["%Y-%m-%d %H:%M"]
 
 

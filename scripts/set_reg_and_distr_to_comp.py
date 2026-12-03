@@ -12,12 +12,12 @@ import django
 django.setup()
 
 # ------------------------------
-# Імпорт моделей
+# Import models.
 # ------------------------------
 from calling_app.models import Company, Region, District
 
 # ------------------------------
-# Основна логіка
+# Main logic.
 # ------------------------------
 for company in Company.objects.all():
     if not company.legal_address:
@@ -25,7 +25,7 @@ for company in Company.objects.all():
 
     address_upper = company.legal_address.upper()
 
-    # Знаходимо область
+    # Find the region.
     matched_region = None
     for region in Region.objects.all():
         if region.region.upper() in address_upper:
@@ -35,7 +35,7 @@ for company in Company.objects.all():
     if matched_region:
         company.region = matched_region
 
-        # Шукаємо район
+        # Find the district.
         matched_district = None
         for district in District.objects.filter(region=matched_region):
             if district.district.upper() in address_upper:

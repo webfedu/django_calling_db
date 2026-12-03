@@ -27,7 +27,7 @@ import time
 def get_filtered_sorted_companies_context(request):
     timers = {}
 
-    # 1️⃣ get_filtered_sorted_companies
+    # 1. Filter and sort companies.
     start = time.time()
     qs, qs_list = get_filtered_sorted_companies(
         _company_headers,
@@ -41,13 +41,13 @@ def get_filtered_sorted_companies_context(request):
     timers['get_filtered_sorted_companies'] = time.time() - start
 
 
-    # 3️⃣ Paginator
+    # 3. Paginate the results.
     start = time.time()
     paginator = Paginator(qs_list, int(request.GET.get("per_page", 20)))
     page_obj = paginator.get_page(request.GET.get("page"))
     timers['Paginator.get_page'] = time.time() - start
 
-    # 4️⃣ Формування querystring
+    # 4. Build query strings.
     start = time.time()
     sort_params = request.GET.copy()
     sort_params.pop("sort", None)
@@ -64,13 +64,13 @@ def get_filtered_sorted_companies_context(request):
     show_calls_querystring = show_calls_params.urlencode()
     timers['querystring_processing'] = time.time() - start
 
-    # 5️⃣ get_company_by_edrpou і get_company_calls_by_edrpou
+    # 5. Find the selected company and its calls.
     start = time.time()
     selected_company = get_company_by_edrpou(request.GET.get("show_calls"), qs)
     calls = get_company_calls_by_edrpou(request.GET.get("show_calls"), qs)
     timers['company_calls_lookup'] = time.time() - start
 
-    # 6️⃣ Формування контексту
+    # 6. Build the template context.
     start = time.time()
     context = {
         "companies": page_obj,
@@ -90,7 +90,7 @@ def get_filtered_sorted_companies_context(request):
     }
     timers['context_build'] = time.time() - start
 
-    # 7️⃣ Друк таймерів
+    # 7. Print timing information.
     print("=== Timers (seconds) ===")
     for k, v in timers.items():
         print(f"{k}: {v:.4f}")

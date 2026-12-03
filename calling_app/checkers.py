@@ -1,11 +1,11 @@
 import re
 import logging
 
-# Налаштування логування
+# Configure logging.
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 
 # -----------------------
-# EDRPOU
+# EDRPOU company registration number.
 # -----------------------
 def check_edrpou(edrpou: str) -> str:
     """
@@ -17,7 +17,7 @@ def check_edrpou(edrpou: str) -> str:
     if not edrpou:
         return "00000000"
 
-    edrpou = re.sub(r'\D', '', str(edrpou))  # залишаємо тільки цифри
+    edrpou = re.sub(r'\D', '', str(edrpou))  # Keep digits only.
 
     if len(edrpou) < 8:
         edrpou = edrpou.zfill(8)
@@ -28,7 +28,7 @@ def check_edrpou(edrpou: str) -> str:
     return edrpou
 
 # -----------------------
-# Площа
+# Area.
 # -----------------------
 def check_area(area) -> int:
     """
@@ -46,7 +46,7 @@ def check_area(area) -> int:
         return 0
 
 # -----------------------
-# Телефон
+# Phone number.
 # -----------------------
 def check_phone(phone_number: str) -> str:
     """
@@ -74,7 +74,7 @@ def check_phone(phone_number: str) -> str:
     return phone_number
 
 # -----------------------
-# ПІБ/Ім’я
+# Person's full name.
 # -----------------------
 def check_person(name: str) -> str:
     """
@@ -89,20 +89,20 @@ def check_person(name: str) -> str:
 
     name = str(name).strip()
 
-    # Спеціальні випадки
+    # Handle special cases.
     if name.lower() in ["аа", "н/д", "none"]:
         name = "Офіс"
 
-    # Видаляємо всі зайві символи, залишаємо букви, пробіли, апострофи, дефіси
+    # Keep letters, spaces, apostrophes, and hyphens; remove other characters.
     name = re.sub(r"[^\w\s’'іІїЇєЄґҐа-яА-Я\-]", "", name, flags=re.UNICODE)
 
-    # Замінюємо неправильні лапки на апостроф
+    # Normalize curly quotes and backticks to apostrophes.
     name = name.replace("’", "'").replace("`", "'")
 
-    # Видаляємо зайві пробіли
+    # Remove extra whitespace.
     name = " ".join(name.split())
 
-    # Капіталізація кожного слова
+    # Capitalize each word.
     standardized = " ".join(word.capitalize() for word in name.lower().split())
 
     return standardized
@@ -118,7 +118,7 @@ def is_valid_email(email):
     email = email.strip()
     pattern = r'^[\w\.-]+@[\w\.-]+\.\w+$'
     if re.match(pattern, email):
-        return email.lower()  # повертаємо в нижньому регістрі
+        return email.lower()  # Return the address in lowercase.
     return False
 
 
@@ -132,11 +132,11 @@ def is_valid_website(site: str):
 
     site = site.strip().lower()
 
-    # Перевірка на www
+    # Require the www prefix.
     if not site.startswith("www."):
         return None
 
-    # Має містити хоча б одну крапку після www
+    # Require at least one dot after the www prefix.
     if "." not in site[4:]:
         return None
 

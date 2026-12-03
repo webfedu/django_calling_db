@@ -89,7 +89,7 @@
         <option value=">=" {% if hectares_op == ">=" %}selected{% endif %}>&gt;=</option>
     </select><br><br> -->
 
-    <!-- Зберігаємо сортування при сабміті форми -->
+    <!-- Preserve sorting when the form is submitted. -->
     <input type="hidden" name="sort" value="{{ sort }}">
     <input type="hidden" name="direction" value="{{ direction }}">
 
@@ -99,7 +99,7 @@
 
 <p>Всього знайдено: {{ total_count }} компанії(й)</p>
 
-<!-- Пагінація -->
+<!-- Pagination. -->
 <div class="pagination">
     {% if companies.has_previous %}
         <a href="?page=1&{{ page_querystring }}">Перша</a>

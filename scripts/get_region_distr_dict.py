@@ -4,22 +4,22 @@ import json
 from collections import defaultdict
 import os
 
-# Отримати шлях до директорії скрипта
+# Get the script directory path.
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 print(BASE_DIR)
 
 
 old_db = os.path.join(BASE_DIR, "old_db.sqlite3")
 
-# Підключення до БД
+# Connect to the database.
 conn = sqlite3.connect(old_db)
 cursor = conn.cursor()
 
-# Вибірка адрес з таблиці
+# Select addresses from the table.
 cursor.execute("SELECT address FROM companies")
 rows = cursor.fetchall()
 
-# Регулярки для пошуку
+# Search regular expressions.
 region_pattern = re.compile(r"(\w+)\s*обл")
 district_pattern = re.compile(r"(\w+)\s*р-н")
 
@@ -28,7 +28,7 @@ result = defaultdict(set)
 for row in rows:
     addr = row[0]
 
-    # пропускаємо None або пусті рядки
+    # Skip None and empty strings.
     if not addr:
         continue
 
@@ -40,13 +40,13 @@ for row in rows:
         district = district_match.group(1)
         result[region].add(district)
     else:
-        # для відладки: показати що не вдалося розпарсити
+        # For debugging, show values that could not be parsed.
         print("⚠️ Не вдалося розпізнати адресу:", addr)
 
-# перетворюємо множини на списки
+# Convert sets to lists.
 final_result = {k: sorted(list(v)) for k, v in result.items()}
 
-# Збереження у JSON
+# Save to JSON.
 with open("regions_districts.json", "w", encoding="utf-8") as f:
     json.dump(final_result, f, ensure_ascii=False, indent=4)
 

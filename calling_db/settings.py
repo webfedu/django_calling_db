@@ -77,7 +77,7 @@ WSGI_APPLICATION = 'calling_db.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-load_dotenv()  # обов'язково для читання .env
+load_dotenv()  # Load settings from the .env file.
 
 DATABASES = {
     'default': {
@@ -115,7 +115,7 @@ LANGUAGE_CODE = 'en-us'
 
 # TIME_ZONE = 'UTC'
 
-# TIME_ZONE = 'Europe/Berlin'  # UTC+2 під час літнього часу
+# TIME_ZONE = 'Europe/Berlin'  # UTC+2 during daylight saving time.
 TIME_ZONE = 'Europe/Kiev'
 
 USE_I18N = True
@@ -134,6 +134,6 @@ STATIC_URL = 'static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 
-LOGIN_REDIRECT_URL = "home"   # або 'main'
+LOGIN_REDIRECT_URL = "home"   # Use "main" to redirect to the main page instead.
 LOGOUT_REDIRECT_URL = "login"
 LOGIN_URL = "login"

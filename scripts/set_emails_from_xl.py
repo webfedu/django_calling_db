@@ -3,7 +3,7 @@ import os
 import openpyxl
 
 # ------------------------------
-# Налаштування Django
+# Configure Django.
 # ------------------------------
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -17,7 +17,7 @@ from calling_app.models import Company, CompanyEmail
 from calling_app.checkers import is_valid_email, check_edrpou, is_valid_website
 
 # ------------------------------
-# Основний код
+# Main logic.
 # ------------------------------
 
 print("BASE_DIR:", BASE_DIR)
@@ -45,10 +45,10 @@ for sheet in wb.worksheets:
         if not edrpou:
             continue
 
-        # Створюємо список валідних записів (email + сайт)
+        # Build a list of valid records (email and website).
         valid_entries = []
 
-        # Додаємо email
+        # Add the email address.
         if emails_str:
             emails = [e.strip() for e in emails_str.split(";") if e.strip()]
             for email in emails:
@@ -56,12 +56,12 @@ for sheet in wb.worksheets:
                 if email_lower:
                     valid_entries.append(email_lower)
 
-        # Додаємо сайт
+        # Add the website.
         valid_site = is_valid_website(site_raw)
         if valid_site:
             valid_entries.append(valid_site)
 
-        # Якщо немає ні email, ні сайту — пропускаємо
+        # Skip records without an email address or website.
         if not valid_entries:
             continue
 
@@ -71,7 +71,7 @@ for sheet in wb.worksheets:
             print(f"Компанія з ЄДРПОУ {edrpou} не знайдена")
             continue
 
-        # Записуємо усі валідні email/сайти в CompanyEmail
+        # Save all valid email addresses and websites in CompanyEmail.
         for email in valid_entries:
             company_email, created = CompanyEmail.objects.get_or_create(email=email)
             company_email.companies.add(company)

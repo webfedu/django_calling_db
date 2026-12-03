@@ -1,21 +1,21 @@
 import sqlite3
 import os
 
-# Отримати шлях до директорії скрипта
+# Get the script directory path.
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 print(BASE_DIR)
 
-# шлях до твоєї БД
+# Path to the database.
 db_path = os.path.join(BASE_DIR, "db.sqlite3")
 
-# список значень, які треба замінити
+# Values to replace.
 bad_values = ["Аа", "-", "- -", "--", "0", "0 0", "", "- --"]
 
-# підключення до БД
+# Connect to the database.
 conn = sqlite3.connect(db_path)
 cursor = conn.cursor()
 
-# заміна
+# Replace values.
 cursor.execute(
     f"""
     UPDATE calling_app_contactperson

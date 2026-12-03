@@ -6,14 +6,14 @@ from ..checkers import check_edrpou, check_area, check_phone, check_person
 
 def mainpage(request):
     """
-    Відображає головну сторінку з хедером та меню
+    Render the home page with its header and menu.
     """
     return render(request, "calling_app/base.html")
 
 
 def homepage(request):
     """
-    Відображає головну сторінку з хедером та меню
+    Render the home page with its header and menu.
     """
     return render(request, "calling_app/home.html")
 
@@ -39,13 +39,13 @@ def set_phone(number, edrpou, contact_id, status):
     edrpou = check_edrpou(edrpou)
     number = check_phone(number)
 
-    # отримуємо компанію по коду ЄДРПОУ
+    # Find the company by its registration number.
     company = get_object_or_404(Company, edrpou=edrpou)
 
     phone, created = Phone.objects.update_or_create(
         number=number,
         contact_id=contact_id,
-        company=company,   # ← додаємо зв’язок із компанією
+        company=company,   # Associate the phone with the company.
         defaults={
             "number": number,
             "status": status
@@ -63,7 +63,7 @@ def set_contact(edrpou, full_name, position):
     contact, created = ContactPerson.objects.update_or_create(
         full_name=full_name,
         position=position,
-        companies=company,   # ← додаємо зв’язок із компанією
+        companies=company,   # Associate the contact with the company.
         defaults={
             "full_name": full_name,
             "position": position,
@@ -74,24 +74,24 @@ def set_contact(edrpou, full_name, position):
 
 
 def company_page(request, edrpou):
-    # Отримуємо компанію або 404
+    # Get the company or return 404.
     company = get_object_or_404(Company, edrpou=edrpou)
 
-    # Холдинг
+    # Holding.
     holding = company.holding
 
-    # Контакти та телефони
+    # Contacts and phones.
     contacts = company.contacts.all()  # ContactPerson
-    contact_phones = {c.id: c.phones.all() for c in contacts}  # словник: contact.id -> телефони
+    contact_phones = {c.id: c.phones.all() for c in contacts}  # Map each contact ID to its phones.
 
-    # Дзвінки
-    calls = company.calls.all()  # пов’язані дзвінки
-    planned_calls = company.planned_calls.all()  # плановані дзвінки
+    # Calls.
+    calls = company.calls.all()  # Related calls.
+    planned_calls = company.planned_calls.all()  # Planned calls.
 
-    # Склади / Warehouse
+    # Warehouses.
     warehouses = company.warehouses.all()
 
-    # Залишки / StockItem
+    # Stock items.
     stock_items = company.stock_items.all()
 
     context = {
@@ -118,7 +118,7 @@ def company_page(request, edrpou):
     else:
         form = CompanyForm(instance=company)
 
-    # Обов'язково повертаємо render
+    # Always return the rendered response.
     return render(request, "calling_app/add_company.html", {"form": form, "company": company})
 
 
@@ -137,11 +137,11 @@ def add_or_edit_company(request, edrpou=None):
         district_id = request.POST.get("district")
         hectares = check_area(request.POST.get("hectares"))
 
-        # Перевірка наявності іншої компанії з таким ЕДРПОУ
+        # Check whether another company has this registration number.
         exists = Company.objects.filter(edrpou=edrpou_post).exclude(pk=company.pk if company else None).exists()
 
         if exists:
-            # Якщо існує дубль, але користувач ще не підтвердив дію
+            # A duplicate exists, but the user has not confirmed the action yet.
             if "update" in request.POST:
                 company = set_company(edrpou_post, name, legal_address, region_id, district_id, hectares)
                 return redirect("home")
@@ -150,11 +150,11 @@ def add_or_edit_company(request, edrpou=None):
             elif "lookat" in request.POST:
                 return redirect("company_page", edrpou=edrpou_post)
             else:
-                # залишаємо форму з введеними даними
+                # Keep the form populated with the submitted data.
                 form = CompanyForm(request.POST, instance=company)
             message = f"Компанія з ЕДРПОУ {edrpou_post} вже існує. Внести зміни?"
         else:
-            # Якщо дубля немає
+            # No duplicate exists.
             if form.is_valid():
                 company = set_company(edrpou_post, name, legal_address, region_id, district_id, hectares)
                 return redirect("home")
@@ -162,7 +162,7 @@ def add_or_edit_company(request, edrpou=None):
                 message = "Форма невалідна"
 
     else:
-        # GET-запит — заповнюємо форму для редагування або порожню для нової компанії
+        # For GET requests, populate the edit form or show a blank create form.
         form = CompanyForm(instance=company)
 
     return render(
@@ -179,7 +179,7 @@ def add_or_edit_company(request, edrpou=None):
 
 
 def edit_contact(request, company_edrpou, contact_id=None):
-    company = get_object_or_404(Company, edrpou=company_edrpou)  # ← отримали компанію
+    company = get_object_or_404(Company, edrpou=company_edrpou)  # Retrieve the company.
     contact = get_object_or_404(ContactPerson, id=contact_id, companies=company) if contact_id else None
     
     cform = ContactForm(request.POST or None, instance=contact)
@@ -189,7 +189,7 @@ def edit_contact(request, company_edrpou, contact_id=None):
         phones = contact.phones.all()
         for phone in phones:
             formlist.append(PhoneForm(request.POST or None, instance=phone))
-    # форма для нового телефону
+    # Form for a new phone.
     formlist.append(PhoneForm(request.POST or None))
 
     if request.method == "POST":
@@ -197,21 +197,21 @@ def edit_contact(request, company_edrpou, contact_id=None):
         
         if exists:
             contact = set_contact()
-            # зберігаємо телефони і прив’язуємо до контакта та компанії
+            # Save the phones and associate them with the contact and company.
             for f in formlist:
                 phone = f.save(commit=False)
-                if phone.number:  # уникаємо пустих телефонів
+                if phone.number:  # Skip empty phone numbers.
                     phone.contact = contact
                     phone.companies = company
                     phone.save()
         else:
-        # Якщо дубля немає
+        # No duplicate exists.
             if cform.is_valid():
                 contact = set_contact()
                 return redirect("company_page", company_edrpou)
             else:
                 message = "Форма контакут невалідна"
-            return redirect("company_page", company_edrpou)  # або куди потрібно
+            return redirect("company_page", company_edrpou)  # Redirect to the company page.
 
     context = {
         "cform": cform,

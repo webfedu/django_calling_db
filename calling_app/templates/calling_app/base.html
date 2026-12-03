@@ -18,10 +18,10 @@
             <li><a href="{% url 'companies' %}">Список компаній</a></li>
             <li><a href="{% url 'create_company' %}">Компанія+</a></li>
             <li><a href="{% url 'create_contact' %}">Контакт+</a></li>
-            <!-- <li><a href="#">Склад+</a></li>
-            <li><a href="#">Дзвінок+</a></li>
-            <li><a href="#">Інше</a></li>
-            <li><a href="#">Довідка</a></li> -->
+            <!-- <li><a href="#">Warehouse+</a></li>
+            <li><a href="#">Call+</a></li>
+            <li><a href="#">Other</a></li>
+            <li><a href="#">Help</a></li> -->
                 {% if user.is_authenticated %}
             <li>Привіт, {{ user.username }}!</li>
             <li><a href="{% url 'logout' %}" class="btn btn-outline-danger">Вийти</a></li>

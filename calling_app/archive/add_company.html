@@ -16,7 +16,7 @@
             </div>
     {% endfor %}
 
-    <!-- Кнопка Зберегти або Підтвердити заміну -->
+    <!-- Save or confirm replacement button. -->
     <br>
     <span>{{ error }}</span>
 
@@ -26,7 +26,7 @@
         <button type="submit" name="cancel">Ні</button>
         <button type="submit" name="lookat">Переглянути</button>
     {% else %}
-        <!-- Кнопка Зберегти або Підтвердити заміну -->
+        <!-- Save or confirm replacement button. -->
         <br>
         <button type="submit" class="btn btn-success">
             {% if company_exists %}Підтвердити заміну{% else %}Зберегти{% endif %}

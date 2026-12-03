@@ -24,7 +24,7 @@ def get_company_contact(edrpou: str, contact_pk: int) -> Tuple[Company, ContactP
     company = get_object_or_404(Company, edrpou=edrpou)
     contact = get_object_or_404(ContactPerson, pk=contact_pk)
 
-# Перевірка належності контакту компанії
+# Verify that the contact belongs to the company.
     if not company.contacts.filter(pk=contact_pk).exists():
         contact_pk = 1
         contact = get_object_or_404(ContactPerson, pk=contact_pk)
@@ -79,19 +79,19 @@ def get_filtered_sorted_companies(
         qs = Company.objects.annotate(
             last_call=Max("calls__datetime"),
             next_call=Min("planned_calls__planned_datetime", 
-                        filter=Q(planned_calls__status="on")  # враховуємо тільки активні плани
+                        filter=Q(planned_calls__status="on")  # Include active plans only.
                             )
             )
         if not fast_search:
-            qs = search_in_queryset(qs, search) # --- Пошук ---
+            qs = search_in_queryset(qs, search)  # Search.
         else:
             qs = quick_search_companies(qs, search)
         
-        qs = _filter_by_hectares_range(qs, hectares_min, hectares_max) # --- Фільтр по гектарах ---
+        qs = _filter_by_hectares_range(qs, hectares_min, hectares_max)  # Filter by area.
 
         
 
-        qs = _sort_queryset(qs, sort, direction, company_headers) # --- Сортування ---
+        qs = _sort_queryset(qs, sort, direction, company_headers)  # Sort the results.
         
         qs_list = list(qs)
         SearchHash = search_hash
@@ -178,13 +178,13 @@ def update_phone_in_company_contact_by_index(
 
     phone, _ = Phone.objects.get_or_create(number=number, defaults={"status": status, "contact": contact},)
 
-    # оновлення полів
+    # Update the phone fields.
     phone.contact = contact
     phone.status = status
     phone.save()
     phone.companies.add(company)
 
-    # перебудовуємо форму з оновленим інстансом
+    # Rebuild the form with the updated instance.
     ph_forms[index] = PhoneForm(instance=phone, prefix=ph_form.prefix)
 
     return ph_forms, f"✅ Додано/оновлено телефон {number} (статус: {status})"
@@ -249,13 +249,13 @@ def get_companies_with_same_contact(contact_id: int):
     except (ContactPerson.DoesNotExist):
         return []
 
-    # Ім'я контактної особи
+    # Contact person's name.
     name = contact.full_name
 
-    # Всі контакти з таким же full_name, крім "Офіс" і поточного контакту
+    # Find contacts with the same name, excluding "Office".
     matching_contacts = ContactPerson.objects.filter(full_name=name).exclude(full_name="Офіс")
 
-    # Усі компанії, де є ці контакти
+    # Find all companies associated with these contacts.
     companies = Company.objects.filter(contacts__in=matching_contacts).distinct()
 
     print(matching_contacts)
@@ -328,14 +328,14 @@ def save_phone_to_company_and_contact(
                 cont_msg = f"Створено нового контакта {name} та прив'язано до компанії {company.edrpou}."
                 messages.success(request, cont_msg)
 
-            # оновлюємо дані (наприклад, посаду)
+            # Update the contact details, such as the position.
             contact.position = position
             contact.save()
 
-            # зв'язуємо з компанією
+            # Associate the contact with the company.
             contact.companies.add(company)
 
-            # зберігаємо телефон з прив'язаним контактом
+            # Save the phone with its associated contact.
             phone.save()
 
         else:
@@ -441,7 +441,7 @@ def _get_fields_name_from_model_m2m(model: Type[Model]) -> set[str]:
 
     fields: Set[str] = set()
     for field in model._meta.get_fields():
-        # Прямий ManyToMany
+        # Direct many-to-many relation.
         if isinstance(field, ManyToManyField):
             related_model = field.remote_field.model
             for subfield in related_model._meta.get_fields():
@@ -511,7 +511,7 @@ def _filter_by_hectares(qs: QuerySet, hectares_val: str | int, hectares_op: str 
     try:
         val = int(hectares_val)
     except (ValueError, TypeError):
-        return qs  # якщо не число, повертаємо без змін
+        return qs  # Keep the queryset unchanged when the value is not numeric.
 
     if hectares_op in (">", "<", ">=", "<="):
         lookup = {
@@ -582,6 +582,6 @@ def _sort_key(c, sort):
     elif sort in ["next_call"]:
         return value or datetime.datetime.max.replace(tzinfo=datetime.timezone.utc)
     elif sort in ["hectares"]:
-        return value if value is not None else -1  # або 0, залежно від логіки
+        return value if value is not None else -1  # Use -1 when no value is available.
     else:
         return value

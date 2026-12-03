@@ -11,7 +11,7 @@ import re
 import hashlib
 
 # ------------------------------
-# Вхідний та вихідний файли
+# Input and output files.
 # ------------------------------
 input_file = "calling_db/dump_mysql_fixed.sql"
 output_file = "calling_db/dump_mysql_clean.sql"
@@ -22,22 +22,22 @@ with open(input_file, "r", encoding="utf-8") as f:
     sql = f.read()
 
 # ------------------------------
-# STEP 1. Заміни синтаксису (SQLite → MySQL)
+# STEP 1. Replace SQLite syntax with MySQL syntax.
 # ------------------------------
 print("[STEP 1] Syntax replacements (SQLite → MySQL)")
 replacements = {
     r"\bAUTOINCREMENT\b": "AUTO_INCREMENT",
     r"\bINTEGER PRIMARY KEY\b": "INT NOT NULL AUTO_INCREMENT PRIMARY KEY",
-    r"\bDEFERRABLE INITIALLY DEFERRED\b": "",  # несумісний синтаксис
+    r"\bDEFERRABLE INITIALLY DEFERRED\b": "",  # Unsupported syntax.
 }
 for pattern, replacement in replacements.items():
     sql = re.sub(pattern, replacement, sql, flags=re.IGNORECASE)
 
-# Лапки → бектики
+# Replace quotes with backticks.
 sql = sql.replace('"', '`')
 
 # ------------------------------
-# STEP 2. Збільшення всіх VARCHAR ≤ 255 (крім calling_app_holding)
+# STEP 2. Increase all VARCHAR sizes up to 255, except in calling_app_holding.
 # ------------------------------
 print("[STEP 2] Expanding VARCHAR sizes")
 
@@ -68,7 +68,7 @@ def process_varchar(sql_text):
 sql = process_varchar(sql)
 
 # ------------------------------
-# STEP 3. Додаємо DROP TABLE перед CREATE TABLE
+# STEP 3. Add DROP TABLE before CREATE TABLE.
 # ------------------------------
 print("[STEP 3] Adding DROP TABLE IF EXISTS before CREATE TABLE")
 sql = re.sub(
@@ -79,18 +79,18 @@ sql = re.sub(
 )
 
 # ------------------------------
-# STEP 4. Додаємо utf8mb4_unicode_ci для всіх CREATE TABLE
+# STEP 4. Add utf8mb4_unicode_ci to every CREATE TABLE statement.
 # ------------------------------
 print("[STEP 4] Adding UTF8MB4 charset to all tables")
 def add_utf8mb4_charset(sql_text):
     def repl(match):
         table_name = match.group(1)
         table_body = match.group(2)
-        # прибираємо старі ENGINE/CHARSET
+        # Remove existing ENGINE and CHARSET clauses.
         table_body_clean = re.sub(r"\)\s*ENGINE=.*?;", ")", table_body, flags=re.IGNORECASE | re.DOTALL)
         return f"CREATE TABLE `{table_name}` {table_body_clean} ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;"
     
-    # жадібний match всіх дужок до останньої закриваючої
+    # Greedily match parentheses through the final closing parenthesis.
     return re.sub(
         r"CREATE TABLE\s+`?(\w+)`?\s*(\(.+?\))\s*;",
         repl,
@@ -101,20 +101,20 @@ def add_utf8mb4_charset(sql_text):
 sql = add_utf8mb4_charset(sql)
 
 # ------------------------------
-# STEP 5. Додаємо INSERT IGNORE для холдингу та регіонів
+# STEP 5. Add INSERT IGNORE for holdings and regions.
 # ------------------------------
 print("[STEP 5] Adding INSERT IGNORE for holdings and regions")
 sql = re.sub(r"INSERT INTO `calling_app_holding`", r"INSERT IGNORE INTO `calling_app_holding`", sql)
 sql = re.sub(r"INSERT INTO `calling_app_region`", r"INSERT IGNORE INTO `calling_app_region`", sql)
 
 # ------------------------------
-# STEP 6. Вимикаємо foreign key перевірки
+# STEP 6. Disable foreign key checks.
 # ------------------------------
 print("[STEP 6] Disabling foreign key checks")
 sql = "SET FOREIGN_KEY_CHECKS=0;\n\n" + sql + "\n\nSET FOREIGN_KEY_CHECKS=1;"
 
 # ------------------------------
-# STEP 7. Скорочуємо назви індексів > 64 символів
+# STEP 7. Shorten index names longer than 64 characters.
 # ------------------------------
 print("[STEP 7] Shortening long index names")
 def shorten_index_names(sql_text):
@@ -135,7 +135,7 @@ def shorten_index_names(sql_text):
 sql = shorten_index_names(sql)
 
 # ------------------------------
-# STEP 8. Перевірка довгих 'name'
+# STEP 8. Check for long "name" values.
 # ------------------------------
 print("[STEP 8] Checking long 'name' values")
 pattern_name = re.compile(r"`name`\s*=\s*'([^']*)'", flags=re.IGNORECASE)
@@ -145,14 +145,14 @@ for match in pattern_name.finditer(sql):
         print(f"[WARNING] Value too long for 'name' ({len(val)} chars): {val[:100]}...")
 
 # ------------------------------
-# STEP 9. Виправляємо дублікат 'Active' у status_name
+# STEP 9. Fix duplicate "Active" values in status_name.
 # ------------------------------
 print("[STEP 9] Fixing duplicate 'Active' in status_name")
 sql = re.sub(r"('Active')", r"'Active_2'", sql)
 
 
 # ------------------------------
-# Крок X. Видаляємо sqlite_sequence
+# STEP X. Remove sqlite_sequence.
 # ------------------------------
 print("[STEP X] Remove sqlite_sequence rows")
 
@@ -162,7 +162,7 @@ sql = "\n".join(
 )
 
 # ------------------------------
-# STEP 10. Запис результату
+# STEP 10. Write the output.
 # ------------------------------
 print("[STEP 10] Saving cleaned SQL dump")
 with open(output_file, "w", encoding="utf-8") as f:

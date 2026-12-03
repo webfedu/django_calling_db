@@ -6,7 +6,7 @@
         <ul class="calls-list">
             {% for call in calls %}
             <li class="call-row">
-                <!-- Ліва колонка: номер + дата -->
+                <!-- Left column: number and date. -->
                 <div class="call-meta">
                     {% if call.phone %}
                         {{ call.phone.number }}
@@ -17,7 +17,7 @@
                     <span class="call-date">{{ call.datetime|date:"d.m.Y H:i" }} ({{ call.duration_seconds }} сек)</span>
                 </div>
 
-                <!-- Права колонка: нотатки -->
+                <!-- Right column: notes. -->
                 <div class="call-notes">
                     <a href="{% url 'edit_call' call.id %}">{{ call.notes|default:"(немає нотаток)" }}</a>
                 </div>

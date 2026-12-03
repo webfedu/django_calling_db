@@ -15,7 +15,7 @@
   </ul>
 {% endif %}
 
-<!-- Форма для редагування даних особи -->
+<!-- Form for editing a person's details. -->
 <form method="post" style="margin-bottom: 2rem;">
     {% csrf_token %}
     {{ co_form.as_p }}
@@ -30,7 +30,7 @@
 
 <hr>
 {% if co_form.full_name.value %}
-<!-- Форма для редагування телефонів -->
+<!-- Form for editing phone numbers. -->
 
     <h3>Телефони</h3>
 

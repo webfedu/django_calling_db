@@ -1,5 +1,5 @@
 /* ==========================
-   ЗМІННІ ТЕМИ
+   THEME VARIABLES
    ========================== */
 :root {
     --bg: #0f1115;
@@ -30,7 +30,7 @@ a::after { content: ''; position: absolute; left: 50%; bottom: 0; transform: tra
 a:hover::after { width: 100%; }
 
 /* ==========================
-   ХЕДЕР
+   HEADER
    ========================== */
 header {
     position: sticky; top: 0; z-index: 50;
@@ -43,13 +43,13 @@ header {
 header .logo h1 { margin: 0; font-size: 1.5rem; }
 
 /* ==========================
-   НАВІГАЦІЯ
+   NAVIGATION
    ========================== */
 nav ul { list-style: none; display: flex; gap: var(--gap); margin: 0; padding: 0; }
 nav li { display: inline-flex; }
 
 /* ==========================
-   КОНТЕНТ / КОЛОНКИ
+   CONTENT / COLUMNS
    ========================== */
 .content {
     max-width: 100%; margin: 1.5rem auto; padding: 0 var(--gap);
@@ -76,7 +76,7 @@ aside.left::-webkit-scrollbar, main::-webkit-scrollbar, aside.right::-webkit-scr
 aside.left::-webkit-scrollbar-thumb, main::-webkit-scrollbar-thumb, aside.right::-webkit-scrollbar-thumb { background-color: rgba(100,180,255,0.4); border-radius: 4px; }
 
 /* ==========================
-   ФУТЕР
+   FOOTER
    ========================== */
 footer {
     max-width: var(--maxw); margin: 1rem auto 2rem; padding: 0.75rem var(--gap);
@@ -84,7 +84,7 @@ footer {
 }
 
 /* ==========================
-   БАЗОВІ БЛОКИ З ХОВЕРОМ
+   BASE HOVER BLOCKS
    ========================== */
 .hover-block {
     transition: all 0.3s ease;
@@ -225,11 +225,11 @@ footer {
 }
 
 .link-left {
-    margin-right: auto;  /* прижати вліво */
+    margin-right: auto;  /* Align to the left. */
 }
 
 .link-right {
-    margin-left: auto;   /* прижати вправо */
+    margin-left: auto;   /* Align to the right. */
 }
 
 .links-row a {

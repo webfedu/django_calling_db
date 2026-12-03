@@ -1,7 +1,7 @@
 import sqlite3
 import os
 
-# Отримати шлях до директорії скрипта
+# Get the script directory path.
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 print(BASE_DIR)
 
@@ -93,7 +93,7 @@ def link_phones_to_companies():
 def migrate_calls():
     old_cur.execute("SELECT id, phone_id, timestamp, notes FROM call_history")
     for oid, phone_id, dt, notes in old_cur.fetchall():
-        # треба знайти компанію через company_phones
+        # Find the company through company_phones.
         old_cur.execute("SELECT company_id FROM company_phones WHERE phone_id=?", (phone_id,))
         row = old_cur.fetchone()
         company_id = row[0] if row else None

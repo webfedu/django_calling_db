@@ -53,7 +53,7 @@ def company_page(request: HttpRequest, edrpou: str) -> HttpResponse:
         for_company (bool): Позначка, що контекст для сторінки компанії.
     """
 
-    # Оптимізуємо запити: підвантажуємо контакти, телефони та дзвінки
+    # Reduce database queries by preloading contacts, phones, and calls.
     company = get_object_or_404(
         Company.objects.prefetch_related(
             Prefetch("contacts__phones__calls"),
@@ -72,7 +72,7 @@ def company_page(request: HttpRequest, edrpou: str) -> HttpResponse:
 
     contacts = company.contacts.all()
 
-    # Контакти з телефонами
+    # Contacts and their phones.
     contact_phones = {
         contact: [
             {
@@ -85,14 +85,14 @@ def company_page(request: HttpRequest, edrpou: str) -> HttpResponse:
         for contact in contacts
     }
 
-    # Телефони, що вже закріплені за контактами
+    # Phones already assigned to contacts.
     phones_in_contacts_ids = [
         phone_data["phone"].id
         for phones in contact_phones.values()
         for phone_data in phones
     ]
 
-    # Телефони без контакту
+    # Phones without a contact.
     phones_without_contact_qs = company.phones.exclude(id__in=phones_in_contacts_ids)
     phones_without_contact = [
         {
@@ -103,7 +103,7 @@ def company_page(request: HttpRequest, edrpou: str) -> HttpResponse:
         for phone in phones_without_contact_qs
     ]
 
-    # Усі дзвінки по компанії (телефони, включаючи prefetch)
+    # All company calls across its phones.
     calls = Call.objects.filter(phone__companies=company).order_by("-datetime")[:5]
     count_calls = len(calls)
 
@@ -127,7 +127,7 @@ def company_page(request: HttpRequest, edrpou: str) -> HttpResponse:
         "for_company": True,
     }
 
-    # Обробка POST для кнопок додавання контакту або холдингу
+    # Handle POST requests from the add-contact and add-holding buttons.
     if request.method == "POST":
         if "add_contact" in request.POST:
             return redirect("add_contact", edrpou=company.edrpou)
@@ -165,13 +165,13 @@ class CompanyCreate(CreateView):
     model = Company
     form_class = CompanyForm
     template_name = 'calling_app/create_company.html'
-    success_url = reverse_lazy('companies')  # змінити на свій URL
+    success_url = reverse_lazy('companies')  # Fallback URL; get_success_url overrides it.
     def post(self, request, *args, **kwargs):
-        # Тут request доступний
+        # The request is available here.
         print("POST data:", request.POST)
         return super().post(request, *args, **kwargs)
     def get_success_url(self):
-        # self.object — це щойно створений об'єкт
+        # self.object is the newly created object.
         return reverse('company_page', kwargs={'edrpou': self.object.edrpou})
 
 
@@ -183,7 +183,7 @@ class CompanyUpdate(UpdateView):
     slug_url_kwarg = "edrpou"
 
     def get_success_url(self):
-        # Повертаємося на ту ж сторінку компанії
+        # Return to the same company page.
         return reverse('update_company', kwargs={'edrpou': self.object.edrpou})
 
 
@@ -192,15 +192,15 @@ class ContactCreate(CreateView):
     form_class = ContactForm
     template_name = 'calling_app/edit_contact.html'
     def post(self, request, *args, **kwargs):
-        # Тут request доступний
+        # The request is available here.
         print("POST data:", request.POST)
         return super().post(request, *args, **kwargs)
     def get_success_url(self):
-        # self.object — це щойно створений об'єкт
+        # self.object is the newly created object.
         return reverse('companies')
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        # тепер форма буде доступна і як form, і як co_form
+        # Expose the form under both the "form" and "co_form" context keys.
         context["co_form"] = context["form"]
         return context
     
@@ -218,10 +218,10 @@ def add_contact(request: HttpRequest, edrpou: str) -> HttpResponse:
         if "save_contact" in request.POST:
             contact, message = get_or_create_contact_in_company(co_form, company)
             messages.info(request, message)
-            return redirect("edit_contact", edrpou=company.edrpou, id_contact=contact.id) # Редірект на сторінку редагування контакту
+            return redirect("edit_contact", edrpou=company.edrpou, id_contact=contact.id)  # Redirect to the contact edit page.
     else:
         co_form = ContactForm(prefix="contact")
-    ph_forms = [PhoneForm(prefix="phone-0")] # Для нового контакту створюємо порожню форму телефону
+    ph_forms = [PhoneForm(prefix="phone-0")]  # Add an empty phone form for a new contact.
     context = {
         "company": company,
         "co_form": co_form,
@@ -233,8 +233,8 @@ def add_contact(request: HttpRequest, edrpou: str) -> HttpResponse:
 def edit_contact(request, edrpou, id_contact=1):
     company, contact = get_company_contact(edrpou, id_contact)
 
-    phones_qs = list(Phone.objects.filter(contact=contact, companies=company))  # Існуючі телефони цього контакту та компанії
-    phones_qs.append(Phone(number=None, status="on", contact=contact)) # додаємо пустий телефон для пустої форми до списку
+    phones_qs = list(Phone.objects.filter(contact=contact, companies=company))  # Existing phones for this contact and company.
+    phones_qs.append(Phone(number=None, status="on", contact=contact))  # Add an empty phone for the blank form.
 
     co_form = ContactForm(instance=contact, prefix="contact")
     ph_forms = [PhoneForm(instance=phone, prefix=f"phone-{i}") for i, phone in enumerate(phones_qs)]
@@ -353,7 +353,7 @@ def edit_holding(request, edrpou, holding_id):
     context["co_form"] = co_form
     context["cont_msg"] = cont_msg
     context["companies"] = companies
-    context["holding_hectares"] = holding_hectares # кількість гектар поточного холдингу
+    context["holding_hectares"] = holding_hectares  # Total area of the current holding.
     
     return render(request, "calling_app/add_holding.html", context)
 
@@ -477,7 +477,7 @@ def edit_call(request, id_call):
         "form": form,
         "call": call,
         "phone": phone,
-        "company": company_list[0] if company_list else None,  # перша компанія
+        "company": company_list[0] if company_list else None,  # First company in the list.
         "related_companies": call.company.exclude(phones__number="+380000000000"),
         "calls": list(phone.calls.order_by("-datetime")),
         "count_calls": phone.calls.count(),
@@ -493,11 +493,11 @@ def calls_of_company(request: HttpRequest, edrpou: str) -> HttpResponse:
     company = get_object_or_404(Company, edrpou=edrpou)
     next_plan = company.planned_calls.filter(status="on").order_by("planned_datetime").first()
 
-    # Всі дзвінки компанії (по всіх телефонах ManyToMany)
+    # All calls associated with the company through its phones.
     calls_qs = (
         Call.objects
         .filter(phone__companies=company)
-        .select_related("phone")     # щоб не робити зайвих запитів
+        .select_related("phone")     # Avoid additional database queries.
         .order_by("-datetime")
     )
 
@@ -519,7 +519,7 @@ def add_plan_call(request, edrpou, id_phone=None, id_call=None):
         phone = get_object_or_404(Phone, id=id_phone)
     if id_call:
         call = get_object_or_404(Call, id=id_call)
-        phone = call.phone  # щоб мати консистентність
+        phone = call.phone  # Keep the phone available for subsequent operations.
 
     if request.method == "POST":
         form = PlanCallForm(request.POST)
@@ -555,7 +555,7 @@ def edit_plan_call(request, id_plan_call):
         if form.is_valid():
             form.save()
             messages.success(request, "✅ План дзвінка збережено")
-            return redirect("edit_plan_call", id_plan_call=plan_call.id)  # краще ніж request.path
+            return redirect("edit_plan_call", id_plan_call=plan_call.id)  # Use the named route instead of request.path.
         else:
             messages.error(request, "❌ Помилка при створенні плану")
     else:
@@ -572,7 +572,7 @@ def edit_plan_call(request, id_plan_call):
 def show_all_company_links(request, edrpou: str):
     company = get_object_or_404(Company, edrpou=edrpou)
 
-    # Холдинг
+    # Holding.
     holding_links = []
     if company.holding:
         for c in company.holding.companies.exclude(id=company.id):
@@ -583,7 +583,7 @@ def show_all_company_links(request, edrpou: str):
                 "address": c.legal_address
             })
 
-    # Зв'язки по номерах телефонів (крім конкретного номера)
+    # Related companies by phone number, excluding the current number.
     phone_links = []
     for phone in company.phones.exclude(number="+380000000000"):
         linked_companies = phone.companies.exclude(id=company.id)
@@ -599,7 +599,7 @@ def show_all_company_links(request, edrpou: str):
                 "companies": linked_data
             })
 
-    # Зв'язки по ПІБ контактів (мінімум 3 частини)
+    # Related companies by contact name (at least three name parts).
     contact_links = []
     for contact in company.contacts.all():
         if len(contact.full_name.split()) >= 3:
@@ -616,10 +616,10 @@ def show_all_company_links(request, edrpou: str):
                     "companies": linked_data
                 })
 
-    # Зв'язки по адресі
+    # Related companies by address.
     address_links = Company.objects.filter(legal_address=company.legal_address).exclude(id=company.id) if company.legal_address else []
 
-    # Зв'язки по email
+    # Related companies by email.
     email_links = []
     for email in company.emails.all():
         linked_companies = email.companies.exclude(id=company.id)
@@ -629,39 +629,39 @@ def show_all_company_links(request, edrpou: str):
                 "companies": linked_companies
             })
 
-    # ====== Усі пов’язані компанії ======
-    all_related = {}  # ключ: edrpou, значення: {"company": {...}, "types": set()}
+    # All related companies.
+    all_related = {}  # Map each registration number to company data and relation types.
     
-    # Додати холдинг
+    # Add holding-related companies.
     for c in holding_links:
         all_related.setdefault(c["edrpou"], {"company": c, "types": set()})
         all_related[c["edrpou"]]["types"].add("Холдинг")
     
-    # Додати телефонні зв’язки
+    # Add phone-related companies.
     for ph in phone_links:
         for c in ph["companies"]:
             all_related.setdefault(c["edrpou"], {"company": c, "types": set()})
             all_related[c["edrpou"]]["types"].add("Телефон")
     
-    # Додати контактні зв’язки
+    # Add contact-related companies.
     for ct in contact_links:
         for c in ct["companies"]:
             all_related.setdefault(c["edrpou"], {"company": c, "types": set()})
             all_related[c["edrpou"]]["types"].add("Контакт")
     
-    # Додати адресні зв’язки
+    # Add address-related companies.
     for c in address_links:
         c_dict = {"edrpou": c.edrpou, "name": c.name, "hectares": c.hectares, "address": c.legal_address}
         all_related.setdefault(c.edrpou, {"company": c_dict, "types": set()})
         all_related[c.edrpou]["types"].add("Адреса")
     
-    # Додати email зв’язки
+    # Add email-related companies.
     for em in email_links:
         for c in em["companies"]:
             all_related.setdefault(c.edrpou, {"company": c, "types": set()})
             all_related[c.edrpou]["types"].add("Email")
 
-    # Привести до списку для шаблону
+    # Convert the results to a list for the template.
     all_related_companies = [
         {"company": data["company"], "types": ", ".join(sorted(data["types"]))}
         for data in all_related.values()

@@ -1,7 +1,7 @@
 <div id="right-block">
 
     {% if for_phone or for_company or for_contact %}
-        <!-- Заголовки -->
+        <!-- Headings. -->
         {% if for_phone %}
         <div class="hover-block section-header right-block">
             Дзвінки по телефону <strong>{{ phone.number }}</strong>
@@ -24,7 +24,7 @@
             Всього дзвінків: <strong>{{ count_calls }}</strong>
         </div>
 
-        <!-- Дзвінки -->
+        <!-- Calls. -->
         {% for call in calls %}
             <div class="call-row hover-block">
                 <div class="call-content">
